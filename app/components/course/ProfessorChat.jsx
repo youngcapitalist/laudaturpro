@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { QUICK_ACTIONS } from "../../../lib/professor-prompts";
+import { reconcileAnswer } from "../../../lib/answer-consistency";
 
 function parseQuestion(content) {
   const match = content.match(/\[QUESTION\]([\s\S]*?)\[\/QUESTION\]/);
@@ -11,7 +12,7 @@ function parseQuestion(content) {
   try {
     const raw = match[1].trim().replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "");
     const parsed = JSON.parse(raw);
-    if (!parsed?.question || !Array.isArray(parsed.options) || typeof parsed.correct !== "number") {
+    if (!parsed?.question || !Array.isArray(parsed.options) || parsed.options.length !== 4 || !reconcileAnswer(parsed, "correct")) {
       return { text: textBefore, question: null };
     }
     return { text: textBefore, question: parsed };
