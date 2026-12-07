@@ -17,7 +17,7 @@ export default async function KurssiDashboardPage() {
   return (
     <main className="mx-auto max-w-site px-4 py-10 md:px-8">
       <h1 className="font-heading text-3xl font-extrabold text-navy">Omat kurssit</h1>
-      <p className="mt-2 text-navy/70">Valitse aine ja avaa AI-professori. Pääsy voimassa kevään 2026 yo-kokeisiin.</p>
+      <p className="mt-2 text-navy/70">Valitse aine ja avaa AI-professori. Pääsy voimassa kevään 2027 yo-kokeisiin.</p>
 
       {allowedIds.length === 0 ? (
         <div className="mt-10 rounded-card border border-line bg-white p-8 text-center shadow-card">

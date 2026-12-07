@@ -17,7 +17,7 @@ const FAQ = [
   },
   {
     q: "Milloin pääsen kurssille?",
-    a: "Heti maksun jälkeen. Saat kirjautumisohjeet sähköpostiisi.",
+    a: "Heti maksun jälkeen. Kirjaudu laudaturpro.fi/kirjaudu samalla sähköpostilla kuin maksussa — saat kertakäyttöisen linkin postiin.",
   },
   {
     q: "Auttaako tämä todistusvalinnassa?",
@@ -35,7 +35,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-navy-dark via-navy to-navy-light opacity-90" />
         <div className="relative mx-auto max-w-site px-5 py-20 md:px-8 md:py-28">
           <div className="inline-flex items-center gap-2 rounded-pill border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-gold">
-            Yo-valmennus 2026 · Laudatur-tavoite
+            Yo-valmennus 2027 · Laudatur-tavoite
           </div>
           <h1 className="mt-6 max-w-3xl font-heading text-4xl font-extrabold leading-[1.06] tracking-tight md:text-5xl lg:text-6xl">
             Nosta yo-arvosanat.{" "}
@@ -63,7 +63,7 @@ export default function HomePage() {
             {[
               { v: "30+", l: "yo-ainetta" },
               { v: "10", l: "AI-professoria" },
-              { v: "2026", l: "kevään kokeet" },
+              { v: "2027", l: "kevään kokeet" },
             ].map((s) => (
               <div key={s.l}>
                 <dt className="font-heading text-2xl font-extrabold text-gold md:text-3xl">{s.v}</dt>

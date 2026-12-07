@@ -64,6 +64,16 @@ export async function POST(request) {
     success_url: `${origin}/kiitos?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/tilaa?paketti=${encodeURIComponent(productId)}`,
     allow_promotion_codes: true,
+    // Jaettu Stripe-tili Valintakoe F Pron kanssa — pakota LaudaturPro-nimi checkoutissa.
+    branding_settings: {
+      display_name: "LaudaturPro",
+    },
+    custom_text: {
+      after_submit: {
+        message:
+          "Maksun jälkeen kirjaudu osoitteessa laudaturpro.fi/kirjaudu samalla sähköpostilla. Saat kertakäyttöisen kirjautumislinkin.",
+      },
+    },
     metadata: {
       product_id: productId,
       product_name: product.name,
@@ -75,6 +85,9 @@ export async function POST(request) {
       utm_campaign: utm.utm_campaign || "",
     },
     payment_intent_data: {
+      // Korttimaksut: suffix tiliotteelle (tilin etuliite on yhä jaettu Valintakoe F Pron kanssa).
+      // Älä aseta statement_descriptoria — Stripe hylkää sen korttimaksuissa.
+      statement_descriptor_suffix: "LAUDATUR",
       metadata: {
         product_id: productId,
         source: "laudaturpro",

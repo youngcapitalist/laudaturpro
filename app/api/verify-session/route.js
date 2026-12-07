@@ -3,7 +3,7 @@ import Stripe from "stripe";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ACCESS_UNTIL = "2026-07-15T21:00:00.000Z"; // kevään 2026 yo-kokeiden jälkeen
+const ACCESS_UNTIL = "2027-07-15T21:00:00.000Z"; // kevään 2027 yo-kokeiden jälkeen
 
 async function saveAccess(record) {
   const supaUrl = process.env.SUPABASE_URL;

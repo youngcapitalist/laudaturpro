@@ -51,12 +51,26 @@ export default function KiitosClient() {
                   <strong>{info.email}</strong>.
                 </>
               ) : (
-                <>Lähetämme kirjautumisohjeet sähköpostiisi pian.</>
+                <>Pääsy on aktivoitu. Kirjaudu samalla sähköpostilla kuin maksussa.</>
               )}
             </p>
+            <ol className="mt-5 space-y-2 text-left text-sm text-navy/75">
+              <li>
+                <strong>1.</strong> Avaa kirjautuminen ja käytä samaa osoitetta kuin Stripe-maksussa.
+              </li>
+              <li>
+                <strong>2.</strong> Saat kertakäyttöisen linkin sähköpostiisi — klikkaa sitä.
+              </li>
+              <li>
+                <strong>3.</strong> Valitse aineet kurssialueella ja aloita AI-professorin kanssa.
+              </li>
+            </ol>
             <a href="/kirjaudu" className="mt-8 inline-flex rounded-pill bg-gold px-6 py-3 font-heading text-sm font-bold text-navy">
               Kirjaudu kurssille
             </a>
+            <p className="mt-4 text-xs text-navy/50">
+              Ongelmia? Kirjoita info@laudaturpro.fi — autamme heti.
+            </p>
             <a href="/" className="mt-4 block text-sm text-navy/50 hover:underline">
               Takaisin etusivulle
             </a>
