@@ -13,11 +13,12 @@ export async function middleware(request) {
     const { createServerClient } = await import("@supabase/ssr");
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
-        get(name) {
-          return request.cookies.get(name)?.value;
+        getAll() {
+          return request.cookies.getAll();
         },
-        set() {},
-        remove() {},
+        setAll() {
+          /* read-only check — session refresh already handled above */
+        },
       },
     });
     const {

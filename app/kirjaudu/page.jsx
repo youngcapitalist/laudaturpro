@@ -19,7 +19,8 @@ export default function KirjauduPage({ searchParams }) {
         <h1 className="mt-2 font-heading text-3xl font-extrabold text-navy">Kirjaudu sisään</h1>
         {error && (
           <p className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
-            Kirjautuminen epäonnistui. Yritä uudelleen.
+            Kirjautuminen epäonnistui. Linkki on kertakäyttöinen ja vanhenee nopeasti — tilaa uusi
+            kirjautumislinkki alle ja avaa se samassa selaimessa.
           </p>
         )}
         <div className="mt-8">
