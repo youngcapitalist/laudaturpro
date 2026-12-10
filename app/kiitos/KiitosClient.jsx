@@ -54,9 +54,18 @@ export default function KiitosClient() {
                 <>Lähetämme kirjautumisohjeet sähköpostiisi pian.</>
               )}
             </p>
-            <a href="/kirjaudu" className="mt-8 inline-flex rounded-pill bg-gold px-6 py-3 font-heading text-sm font-bold text-navy">
-              Kirjaudu kurssille
-            </a>
+            {info?.signedIn ? (
+              <>
+                <p className="mt-3 text-sm text-navy/70">Olet nyt kirjautuneena sisään.</p>
+                <a href="/kurssi" className="mt-8 inline-flex rounded-pill bg-gold px-6 py-3 font-heading text-sm font-bold text-navy">
+                  Siirry kurssille
+                </a>
+              </>
+            ) : (
+              <a href="/kirjaudu" className="mt-8 inline-flex rounded-pill bg-gold px-6 py-3 font-heading text-sm font-bold text-navy">
+                Kirjaudu kurssille
+              </a>
+            )}
             <a href="/" className="mt-4 block text-sm text-navy/50 hover:underline">
               Takaisin etusivulle
             </a>
