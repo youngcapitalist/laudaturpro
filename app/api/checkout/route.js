@@ -64,6 +64,12 @@ export async function POST(request) {
     success_url: `${origin}/kiitos?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/tilaa?paketti=${encodeURIComponent(productId)}`,
     allow_promotion_codes: true,
+    custom_text: {
+      after_submit: {
+        message:
+          "Maksun jälkeen pääset kurssille suoraan. Myöhemmin kirjaudu osoitteessa laudaturpro.fi/kirjaudu samalla sähköpostilla.",
+      },
+    },
     metadata: {
       product_id: productId,
       product_name: product.name,
