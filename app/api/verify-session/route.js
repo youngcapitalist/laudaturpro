@@ -21,16 +21,28 @@ function supabaseAdmin() {
 
 // Kirjaa ostaja sisään heti maksun jälkeen: maksu todistaa sähköpostin omistajan, joten
 // sähköpostilinkkiä ei tarvita tällä laitteella. Luo tilin tarvittaessa (vahvistettuna).
-async function signInBuyer(email) {
+async function signInBuyer(email, sessionId) {
   const admin = supabaseAdmin();
-  if (!admin || !email) return false;
+  if (!admin || !email || !sessionId) return false;
   const headers = { apikey: admin.key, Authorization: `Bearer ${admin.key}`, "Content-Type": "application/json" };
-  // Already-registered returns 422; that's fine.
-  await fetch(`${admin.url}/auth/v1/admin/users`, {
+  // Create the buyer's account, tagged with this checkout. If the email already has an
+  // account (422) we only sign in when that account was created by this same checkout:
+  // never log a payer into someone else's existing account.
+  const created = await fetch(`${admin.url}/auth/v1/admin/users`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ email, email_confirm: true, user_metadata: { brand: "laudaturpro" } }),
+    body: JSON.stringify({
+      email,
+      email_confirm: true,
+      user_metadata: { brand: "laudaturpro", created_via: "checkout", checkout_session: sessionId },
+    }),
   }).catch(() => null);
+  if (!created?.ok) {
+    const list = await fetch(`${admin.url}/auth/v1/admin/users?per_page=1000`, { headers }).catch(() => null);
+    const users = list?.ok ? (await list.json().catch(() => ({}))).users || [] : [];
+    const existing = users.find((u) => String(u.email || "").toLowerCase() === email.toLowerCase());
+    if (existing?.user_metadata?.checkout_session !== sessionId) return false;
+  }
   const res = await fetch(`${admin.url}/auth/v1/admin/generate_link`, {
     method: "POST",
     headers,
@@ -118,7 +130,7 @@ export async function POST(request) {
 
   // Auto-login only shortly after payment, so an old success URL can't be reused as a login.
   const fresh = Date.now() - session.created * 1000 < AUTO_LOGIN_WINDOW_MS;
-  const signedIn = fresh ? await signInBuyer(email).catch(() => false) : false;
+  const signedIn = fresh ? await signInBuyer(email, session.id).catch(() => false) : false;
 
   return Response.json({
     ok: true,
