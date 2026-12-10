@@ -1,9 +1,52 @@
 import Stripe from "stripe";
+import { createClient } from "../../../lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ACCESS_UNTIL = "2026-07-15T21:00:00.000Z"; // kevään 2026 yo-kokeiden jälkeen
+// Pääsy kevään yo-kokeiden yli: seuraava 15.7. (klo 24 Suomen aikaa) ostohetkestä.
+function accessUntil(now = new Date()) {
+  const y = now.getUTCFullYear();
+  const thisYear = Date.UTC(y, 6, 15, 21, 0, 0);
+  return new Date(now.getTime() > thisYear ? Date.UTC(y + 1, 6, 15, 21, 0, 0) : thisYear).toISOString();
+}
+
+const AUTO_LOGIN_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function supabaseAdmin() {
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
+  return url && key ? { url, key } : null;
+}
+
+// Kirjaa ostaja sisään heti maksun jälkeen: maksu todistaa sähköpostin omistajan, joten
+// sähköpostilinkkiä ei tarvita tällä laitteella. Luo tilin tarvittaessa (vahvistettuna).
+async function signInBuyer(email) {
+  const admin = supabaseAdmin();
+  if (!admin || !email) return false;
+  const headers = { apikey: admin.key, Authorization: `Bearer ${admin.key}`, "Content-Type": "application/json" };
+  // Already-registered returns 422; that's fine.
+  await fetch(`${admin.url}/auth/v1/admin/users`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ email, email_confirm: true, user_metadata: { brand: "laudaturpro" } }),
+  }).catch(() => null);
+  const res = await fetch(`${admin.url}/auth/v1/admin/generate_link`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ type: "magiclink", email }),
+  });
+  const link = await res.json().catch(() => ({}));
+  const tokenHash = link.hashed_token || link.properties?.hashed_token;
+  if (!res.ok || !tokenHash) {
+    console.error("[verify-session] generate_link failed", res.status, link?.msg || link?.error_description || "");
+    return false;
+  }
+  const supabase = createClient(); // sets the session cookies on this response
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+  if (error) console.error("[verify-session] verifyOtp failed", error.message);
+  return !error;
+}
 
 async function saveAccess(record) {
   const supaUrl = process.env.SUPABASE_URL;
@@ -66,17 +109,22 @@ export async function POST(request) {
     price_eur: meta.price_eur ? Number(meta.price_eur) : session.amount_total ? Math.round(session.amount_total / 100) : null,
     stripe_session_id: session.id,
     stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
-    access_until: ACCESS_UNTIL,
+    access_until: accessUntil(),
     utm_source: meta.utm_source || null,
     utm_medium: meta.utm_medium || null,
   };
 
   const result = await saveAccess(record);
 
+  // Auto-login only shortly after payment, so an old success URL can't be reused as a login.
+  const fresh = Date.now() - session.created * 1000 < AUTO_LOGIN_WINDOW_MS;
+  const signedIn = fresh ? await signInBuyer(email).catch(() => false) : false;
+
   return Response.json({
     ok: true,
     email,
     productName: record.product_name,
     stored: result.stored,
+    signedIn,
   });
 }
