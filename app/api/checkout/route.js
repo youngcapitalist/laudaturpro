@@ -81,7 +81,6 @@ export async function POST(request) {
       utm_campaign: utm.utm_campaign || "",
     },
     payment_intent_data: {
-      statement_descriptor_suffix: "LAUDATUR",
       metadata: {
         product_id: productId,
         source: "laudaturpro",
