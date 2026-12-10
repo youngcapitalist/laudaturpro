@@ -76,7 +76,7 @@ export function LaudaturFooter() {
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} LaudaturPro.fi · Maksu Stripe · Kevään 2026 yo-kokeisiin
+        © {new Date().getFullYear()} LaudaturPro.fi · Maksu Stripe · Kevään 2027 yo-kokeisiin
       </div>
     </footer>
   );
