@@ -1,6 +1,7 @@
 import { LaudaturNav, LaudaturFooter } from "./components/LaudaturChrome";
 import { BundleCard, CourseCard } from "./components/ProductCard";
 import { ProfessorSection } from "./components/ProfessorSection";
+import { ExamCountdownSlider } from "./components/ExamCountdownSlider";
 import { BUNDLES, SUBJECT_GROUPS } from "../lib/products";
 import { orderUrl } from "./config/site";
 
@@ -73,6 +74,8 @@ export default function HomePage() {
           </dl>
         </div>
       </section>
+
+      <ExamCountdownSlider />
 
       <ProfessorSection />
 
