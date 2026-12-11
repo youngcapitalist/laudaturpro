@@ -1,5 +1,6 @@
-import { createClient } from "../../../lib/supabase/server";
 import { NextResponse } from "next/server";
+import { createClient } from "../../../lib/supabase/server";
+import { ensureUserProfile } from "../../../lib/profile";
 
 // Only same-site relative paths, so the link can't redirect elsewhere.
 function safeNextPath(raw) {
@@ -19,16 +20,23 @@ export async function GET(request) {
   const next = safeNextPath(searchParams.get("next"));
 
   const supabase = createClient();
+  let ok = false;
 
   if (tokenHash && type && OTP_TYPES.has(type)) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
-    console.error("[auth/callback] verifyOtp failed:", error.message);
+    if (error) console.error("[auth/callback] verifyOtp failed:", error.message);
+    else ok = true;
   } else if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
-    console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
+    if (error) console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
+    else ok = true;
   }
 
-  return NextResponse.redirect(`${origin}/kirjaudu?error=auth`);
+  if (!ok) return NextResponse.redirect(`${origin}/kirjaudu?error=auth`);
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) await ensureUserProfile(user).catch((e) => console.error("[auth/callback] profile", e));
+  return NextResponse.redirect(`${origin}${next}`);
 }
