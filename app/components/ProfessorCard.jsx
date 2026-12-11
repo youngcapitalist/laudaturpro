@@ -8,8 +8,8 @@ export function ProfessorCard({ professor }) {
           {professor.initials}
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy-muted">{professor.role}</p>
-          <h3 className="font-heading text-lg font-bold text-navy">{professor.name}</h3>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy-muted">AI-professori</p>
+          <h3 className="font-heading text-lg font-bold text-navy">{professor.role}</h3>
         </div>
       </div>
       <p className="mt-4 flex-1 text-sm leading-relaxed text-navy/70">{professor.bio}</p>
