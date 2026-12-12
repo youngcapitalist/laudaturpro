@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/server";
-import { getAccessibleSubjectIds } from "../../lib/access";
+import { getAccessibleSubjectIds, getActiveAccessRows } from "../../lib/access";
+import { getProfile } from "../../lib/profile";
+import { ALL_PROFESSORS } from "../../lib/professors";
 import { PROFESSOR_GROUPS } from "../../lib/professors";
 import { upcomingExamsForSubjects, EXAM_SEASON_LABEL } from "../../lib/yo-exam-dates";
 import { progressSummaryForSubjects } from "../../lib/practice-progress";
@@ -64,6 +66,17 @@ export default async function KurssiDashboardPage() {
     // Edistymistiedot eivät saa kaataa dashboardia.
   }
 
+  const [profile, accessRows] = await Promise.all([
+    getProfile(user.id).catch(() => null),
+    getActiveAccessRows(user.email).catch(() => []),
+  ]);
+  const firstName = profile?.first_name || user.user_metadata?.first_name || null;
+  const hasEverything = allowedIds.length >= ALL_PROFESSORS.length;
+  const mainAccess = accessRows[0] || null;
+  const accessLabel = hasEverything
+    ? "Laudatur Pro — kaikki aineet auki"
+    : mainAccess?.product_name || `${allowedIds.length} ${allowedIds.length === 1 ? "kurssi" : "kurssia"} auki`;
+
   const roleById = {};
   for (const group of PROFESSOR_GROUPS) {
     for (const p of group.professors) roleById[p.id] = p.role;
@@ -71,10 +84,34 @@ export default async function KurssiDashboardPage() {
 
   return (
     <main className="mx-auto max-w-site px-4 py-10 md:px-8">
-      <h1 className="font-heading text-3xl font-extrabold text-navy">Omat kurssit</h1>
-      <p className="mt-2 text-navy/70">
-        Teoria, harjoittelu, AI-professorit ja harkkakokeet kevään 2027 yo-kokeisiin. Valitse aine alta.
-      </p>
+      {allowedIds.length > 0 ? (
+        <section className="rounded-card bg-navy-dark p-6 text-white shadow-card md:p-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-gold">Kurssialue</p>
+          <h1 className="mt-2 font-heading text-3xl font-extrabold md:text-4xl">
+            {firstName ? `Tervetuloa takaisin, ${firstName}!` : "Tervetuloa takaisin!"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-white/70">
+            Teoria, harjoittelu, AI-professorit ja harkkakokeet kevään 2027 yo-kokeisiin. Valitse aine alta ja jatka
+            siitä mihin jäit.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-2 rounded-pill border border-gold/40 bg-gold/10 px-4 py-1.5 font-semibold text-gold">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+              {accessLabel}
+            </span>
+            {mainAccess?.access_until && (
+              <span className="text-white/60">
+                Voimassa {new Date(mainAccess.access_until).toLocaleDateString("fi-FI")} asti
+              </span>
+            )}
+          </div>
+        </section>
+      ) : (
+        <>
+          <h1 className="font-heading text-3xl font-extrabold text-navy">Omat kurssit</h1>
+          <p className="mt-2 text-navy/70">Teoria, harjoittelu, AI-professorit ja harkkakokeet kevään 2027 yo-kokeisiin.</p>
+        </>
+      )}
 
       {allowedIds.length > 0 && <ExamCountdownStrip exams={upcomingExams} roleById={roleById} />}
 

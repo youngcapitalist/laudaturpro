@@ -25,10 +25,10 @@ export default function LoginForm({ next = "/kurssi" }) {
     return `${window.location.origin}/auth/callback?${params.toString()}`;
   }
 
-  const otpOptions = {
+  const otpOptions = () => ({
     emailRedirectTo: authRedirectTo(),
     data: { auth_brand: "laudaturpro", auth_origin: "laudaturpro.fi" },
-  };
+  });
 
   async function handlePasswordLogin(e) {
     e.preventDefault();
@@ -68,7 +68,7 @@ export default function LoginForm({ next = "/kurssi" }) {
       const supabase = createClient();
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
-        options: otpOptions,
+        options: otpOptions(),
       });
       if (authError) throw authError;
       setState("sent");

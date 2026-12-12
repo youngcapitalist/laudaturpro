@@ -45,7 +45,7 @@ export default async function ProfiiliPage({ searchParams }) {
 
   return (
     <main className="min-h-screen bg-slate-wash">
-      <LaudaturNav />
+      <LaudaturNav member={hasAccess} />
       <section className="mx-auto max-w-lg px-5 py-14 md:px-8">
         <h1 className="font-heading text-3xl font-extrabold text-navy">Profiili</h1>
         <p className="mt-2 text-sm text-navy/70">Hallitse tiliäsi ja kurssipääsyäsi.</p>
@@ -95,7 +95,7 @@ export default async function ProfiiliPage({ searchParams }) {
           )}
         </div>
       </section>
-      <LaudaturFooter />
+      <LaudaturFooter member={hasAccess} />
     </main>
   );
 }

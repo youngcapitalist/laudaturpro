@@ -1,3 +1,5 @@
+import { LaudaturNavContent } from "./AuthNavLinks";
+
 export function LaudaturLogo({ className = "h-11 w-11" }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
@@ -22,50 +24,31 @@ export function LaudaturLogo({ className = "h-11 w-11" }) {
   );
 }
 
-import { AuthNavLinks } from "./AuthNavLinks";
-
-export function LaudaturNav() {
-  const links = [
-    { label: "Laske hintasi", href: "/aloita" },
-    { label: "AI-professorit", href: "/#professorit" },
-    { label: "Kurssit", href: "/#kurssit" },
-    { label: "Paketit", href: "/#paketit" },
-    { label: "Usein kysyttyä", href: "/#faq" },
-  ];
-
+/**
+ * Yläpalkki. Maksaneelle asiakkaalle näytetään opiskelulinkit (ei tarjouksia),
+ * vierailijalle myyntilinkit. `member` voidaan antaa palvelimelta, muuten tila haetaan selaimessa.
+ */
+export function LaudaturNav({ member } = {}) {
   return (
     <header className="bg-navy text-white">
       <div className="mx-auto flex h-[88px] max-w-site items-center gap-8 px-6 md:px-8">
-        <a href="/" className="flex shrink-0 items-center gap-3" aria-label="LaudaturPro.fi">
-          <LaudaturLogo />
-          <span className="hidden font-heading text-lg font-extrabold text-white sm:inline">
-            Laudatur<span className="text-gold">Pro</span>
-          </span>
-        </a>
-        <nav className="hidden flex-1 items-center gap-7 md:flex" aria-label="Päävalikko">
-          {links.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="font-heading text-[15px] font-semibold text-white/90 transition-colors hover:text-gold"
-            >
-              {item.label}
-            </a>
-          ))}
-          <AuthNavLinks />
-        </nav>
-        <a
-          href="/aloita"
-          className="ml-auto rounded-pill bg-gold px-5 py-2.5 font-heading text-sm font-bold text-navy transition-opacity hover:opacity-90"
-        >
-          Laske hintasi
-        </a>
+        <LaudaturNavContent
+          member={member}
+          logo={
+            <>
+              <LaudaturLogo />
+              <span className="hidden font-heading text-lg font-extrabold text-white sm:inline">
+                Laudatur<span className="text-gold">Pro</span>
+              </span>
+            </>
+          }
+        />
       </div>
     </header>
   );
 }
 
-export function LaudaturFooter() {
+export function LaudaturFooter({ member = false } = {}) {
   return (
     <footer className="bg-navy text-white">
       <div className="mx-auto grid max-w-site gap-10 px-6 py-14 md:grid-cols-3 md:px-8">
@@ -77,28 +60,43 @@ export function LaudaturFooter() {
         </div>
         <div>
           <p className="font-heading text-sm font-bold uppercase tracking-wider text-gold">Sivut</p>
-          <ul className="mt-4 space-y-2 text-sm text-white/75">
-            <li>
-              <a href="/aloita" className="hover:text-gold">
-                Testi
-              </a>
-            </li>
-            <li>
-              <a href="/#professorit" className="hover:text-gold">
-                AI-professorit
-              </a>
-            </li>
-            <li>
-              <a href="/#kurssit" className="hover:text-gold">
-                Kurssit
-              </a>
-            </li>
-            <li>
-              <a href="/#faq" className="hover:text-gold">
-                Usein kysyttyä
-              </a>
-            </li>
-          </ul>
+          {member ? (
+            <ul className="mt-4 space-y-2 text-sm text-white/75">
+              <li>
+                <a href="/kurssi" className="hover:text-gold">
+                  Omat kurssit
+                </a>
+              </li>
+              <li>
+                <a href="/profiili" className="hover:text-gold">
+                  Profiili
+                </a>
+              </li>
+            </ul>
+          ) : (
+            <ul className="mt-4 space-y-2 text-sm text-white/75">
+              <li>
+                <a href="/aloita" className="hover:text-gold">
+                  Testi
+                </a>
+              </li>
+              <li>
+                <a href="/#professorit" className="hover:text-gold">
+                  AI-professorit
+                </a>
+              </li>
+              <li>
+                <a href="/#kurssit" className="hover:text-gold">
+                  Kurssit
+                </a>
+              </li>
+              <li>
+                <a href="/#faq" className="hover:text-gold">
+                  Usein kysyttyä
+                </a>
+              </li>
+            </ul>
+          )}
         </div>
         <div>
           <p className="font-heading text-sm font-bold uppercase tracking-wider text-gold">Yhteystiedot</p>
@@ -108,11 +106,13 @@ export function LaudaturFooter() {
                 info@laudaturpro.fi
               </a>
             </li>
-            <li>
-              <a href="/tilaa" className="hover:text-gold">
-                Tilaus
-              </a>
-            </li>
+            {!member && (
+              <li>
+                <a href="/tilaa" className="hover:text-gold">
+                  Tilaus
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>
