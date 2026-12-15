@@ -102,8 +102,19 @@ export default function LoginForm({ next = "/kurssi" }) {
       <div className="rounded-card border border-gold/40 bg-white p-8 text-center shadow-glow">
         <p className="font-heading text-xl font-bold text-navy">Tarkista sähköpostisi</p>
         <p className="mt-3 text-sm text-navy/70">
-          Lähetimme kirjautumislinkin osoitteeseen <strong>{email}</strong>.
+          Lähetimme uuden kirjautumislinkin osoitteeseen <strong>{email}</strong>. Avaa se{" "}
+          <strong>samassa selaimessa</strong> — vanhat linkit eivät enää toimi.
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            setState("idle");
+            setError(null);
+          }}
+          className="mt-6 text-sm font-semibold text-navy underline"
+        >
+          Lähetä uusi linkki
+        </button>
       </div>
     );
   }
