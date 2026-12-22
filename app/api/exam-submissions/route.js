@@ -1,11 +1,14 @@
 import { createClient } from "../../../lib/supabase/server";
 import { canAccessSubject } from "../../../lib/access";
 import { getHarkkakoeTask } from "../../../lib/exam-content";
-import { createExamSubmission, listSubmissionsForUser } from "../../../lib/exam-submissions";
+import { createExamSubmission, listSubmissionsForUser, reviewExamSubmission } from "../../../lib/exam-submissions";
+import { gradeExamAnswer } from "../../../lib/exam-grader";
+import { logActivity } from "../../../lib/activity";
 import { isAnswerTooShort, usesMathAnswerEditor } from "../../../lib/math-answer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(request) {
   const supabase = createClient();
@@ -69,7 +72,29 @@ export async function POST(request) {
       maxPoints: task.maxPoints,
       answerText,
     });
-    return Response.json({ ok: true, submission });
+
+    // AI-arvio heti — jos se epäonnistuu, vastaus jää opettajan tarkastettavaksi.
+    let result = submission;
+    const graded = await gradeExamAnswer(task, answerText);
+    if (graded) {
+      try {
+        result = await reviewExamSubmission(submission.id, {
+          score: graded.score,
+          adminComment: graded.feedback,
+          reviewedBy: "ai",
+        });
+      } catch {
+        // jää pending-tilaan
+      }
+    }
+    await logActivity({
+      userId: user.id,
+      email: user.email,
+      event: graded ? "exam_graded" : "exam_submit",
+      subjectId,
+      meta: { taskId, score: graded?.score ?? null, maxPoints: task.maxPoints },
+    });
+    return Response.json({ ok: true, submission: result });
   } catch {
     return Response.json({ error: "submit_failed" }, { status: 500 });
   }
