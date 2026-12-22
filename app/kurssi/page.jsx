@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/server";
 import { getAccessibleSubjectIds } from "../../lib/access";
-import { PROFESSOR_GROUPS } from "../../lib/professors";
+import { ALL_PROFESSORS, PROFESSOR_GROUPS } from "../../lib/professors";
+import { getProfile } from "../../lib/profile";
 import { upcomingExamsForSubjects, EXAM_SEASON_LABEL } from "../../lib/yo-exam-dates";
 import { progressSummaryForSubjects } from "../../lib/practice-progress";
+import { listSubmissionsForUser } from "../../lib/exam-submissions";
+import { nextStepForSubject, subjectsByExamDate } from "../../lib/next-step";
+import { TodayPlan, StartHereBanner } from "../components/course/TodayPlan";
 
 export const dynamic = "force-dynamic";
 
@@ -32,14 +36,14 @@ function ExamCountdownStrip({ exams, roleById }) {
 }
 
 function ProgressBadge({ progress }) {
-  if (!progress || progress.answered === 0) {
+  if (!progress || (progress.totalDone ?? progress.answered) === 0) {
     return <span className="rounded-pill bg-mist px-2.5 py-1 text-navy/60">Aloita harjoittelu</span>;
   }
-  const pct = Math.round((progress.correct / progress.answered) * 100);
+  const pct = Math.round((progress.accuracy ?? progress.correct / progress.answered) * 100);
   const tone = pct >= 70 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
   return (
     <span className={`rounded-pill px-2.5 py-1 ${tone}`}>
-      {progress.answered}/{progress.total} tehtävää · {pct} %
+      {progress.totalDone ?? progress.answered} tehtävää tehty · {pct} %
       {progress.reviewQueue.length > 0 && ` · ${progress.reviewQueue.length} kerrattavaa`}
     </span>
   );
@@ -64,10 +68,39 @@ export default async function KurssiDashboardPage() {
     // Edistymistiedot eivät saa kaataa dashboardia.
   }
 
+  const [profile, submissions] = await Promise.all([
+    getProfile(user.id).catch(() => null),
+    listSubmissionsForUser(user.email).catch(() => []),
+  ]);
+  const firstName = profile?.first_name || user.user_metadata?.first_name || null;
+
   const roleById = {};
   for (const group of PROFESSOR_GROUPS) {
     for (const p of group.professors) roleById[p.id] = p.role;
   }
+
+  const profById = {};
+  for (const p of ALL_PROFESSORS) profById[p.id] = p;
+  const submissionsBySubject = {};
+  for (const s of submissions) (submissionsBySubject[s.subjectId] ||= []).push(s);
+
+  // Tänään-näkymä: omat aineet koepäivän mukaan. Kaikki aineet omistavalle
+  // näytetään ensin aineet, joita on jo aloitettu, ja enintään neljä.
+  let planIds = subjectsByExamDate(allowedIds);
+  if (planIds.length > 6) {
+    const started = planIds.filter((id) => (progressBySubject[id]?.answered ?? 0) > 0 || submissionsBySubject[id]);
+    planIds = [...started, ...planIds.filter((id) => !started.includes(id))].slice(0, 4);
+  }
+  const planItems = planIds.map((id) => ({
+    subjectId: id,
+    role: roleById[id] ?? id,
+    initials: profById[id]?.initials,
+    accent: profById[id]?.accent,
+    progress: progressBySubject[id] ?? null,
+    step: nextStepForSubject(id, progressBySubject[id], submissionsBySubject[id] ?? []),
+  }));
+  const totalAnswered = Object.values(progressBySubject).reduce((n, p) => n + (p?.totalDone ?? p?.answered ?? 0), 0);
+  const isFirstVisit = totalAnswered === 0 && submissions.length === 0;
 
   return (
     <main className="mx-auto max-w-site px-4 py-10 md:px-8">
@@ -76,7 +109,11 @@ export default async function KurssiDashboardPage() {
         Teoria, harjoittelu, AI-professorit ja harkkakokeet kevään 2027 yo-kokeisiin. Valitse aine alta.
       </p>
 
-      {allowedIds.length > 0 && <ExamCountdownStrip exams={upcomingExams} roleById={roleById} />}
+      {allowedIds.length > 0 && isFirstVisit && planItems[0] && <StartHereBanner first={planItems[0]} firstName={firstName} />}
+
+      {allowedIds.length > 0 && <TodayPlan items={planItems} />}
+
+      {allowedIds.length > 6 && <ExamCountdownStrip exams={upcomingExams} roleById={roleById} />}
 
       {allowedIds.length === 0 ? (
         <div className="mt-10 rounded-card border border-line bg-white p-8 text-center shadow-card">
@@ -94,7 +131,9 @@ export default async function KurssiDashboardPage() {
           if (profs.length === 0) return null;
           return (
             <section key={group.id} className="mt-10">
-              <h2 className="font-heading text-xl font-bold text-navy">{group.title}</h2>
+              <h2 className="font-heading text-xl font-bold text-navy">
+                {group.title}
+              </h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {profs.map((p) => (
                   <Link
