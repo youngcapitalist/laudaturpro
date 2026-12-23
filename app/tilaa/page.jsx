@@ -4,6 +4,7 @@ import CheckoutForm from "../components/CheckoutForm";
 import { allProductIds } from "../../lib/products";
 
 export const metadata = {
+  alternates: { canonical: "/tilaa" },
   title: "Tilaa — LaudaturPro.fi",
   description: "Tilaa yo-valmennus ja aloita heti.",
 };

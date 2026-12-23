@@ -2,6 +2,7 @@ import { QuizFirstHeader } from "../components/QuizFirstChrome";
 import YoQuiz from "../testi/YoQuiz";
 
 export const metadata = {
+  alternates: { canonical: "/aloita" },
   title: "Aloita yo-tarkastus — ilmainen | LaudaturPro.fi",
   description:
     "Vastaa ensimmäiseen kysymykseen ja saat henkilökohtaisen yo-suunnitelman sekä hinnan. Ilmainen, ei sitoumusta.",
