@@ -26,6 +26,8 @@ const FAQ = [
   },
 ];
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function HomePage() {
   return (
     <main className="min-h-screen">

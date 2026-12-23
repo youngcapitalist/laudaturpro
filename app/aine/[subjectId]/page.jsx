@@ -16,6 +16,7 @@ export async function generateMetadata({ params }) {
   const professor = getProfessorById(params.subjectId);
   if (!professor) return {};
   return {
+    alternates: { canonical: `/aine/${params.subjectId}` },
     title: `${professor.role} — Kokeile AI-professoria | LaudaturPro`,
     description: `Kokeile ${professor.role} AI-professoria ilmaiseksi. 3 kysymystä — näe millaista yo-valmennus on.`,
   };

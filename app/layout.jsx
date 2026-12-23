@@ -17,6 +17,8 @@ const openSans = Open_Sans({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://laudaturpro.fi"),
+  openGraph: { siteName: "LaudaturPro.fi", locale: "fi_FI", type: "website" },
   title: "LaudaturPro.fi — yo-valmennus kaikissa aineissa",
   description:
     "Paranna ylioppilaskokeen arvosanoja. Teoria, AI-professori ja harkkakokeet kaikissa aineissa.",
