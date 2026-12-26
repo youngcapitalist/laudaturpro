@@ -5,7 +5,7 @@ import { nextExamForSubject, formatExamDate, daysUntilExam } from "../../../../l
 
 export const metadata = { title: "Harjoittelu" };
 
-export default async function PracticePage({ params }) {
+export default async function PracticePage({ params, searchParams }) {
   await requireSubjectAccess(params.subjectId);
   const questions = getPracticeQuestions(params.subjectId);
   const exam = nextExamForSubject(params.subjectId);
@@ -17,7 +17,7 @@ export default async function PracticePage({ params }) {
         <div>
           <h1 className="font-heading text-2xl font-extrabold text-navy">Harjoittelu</h1>
           <p className="mt-1 text-sm text-navy/70">
-            Vastaa, saat heti selittävän palautteen — väärin menneet siirtyvät kertausjonoon.
+            Vastaa, saat heti selittävän palautteen. Väärin menneet siirtyvät kertausjonoon, ja uusia tehtäviä tulee tasosi mukaan rajattomasti.
           </p>
         </div>
         {exam && daysLeft != null && (
@@ -36,7 +36,7 @@ export default async function PracticePage({ params }) {
             Tähän aineeseen ei ole vielä harjoitustehtäviä — AI-professori luo niitä chatissa rajattomasti.
           </p>
         ) : (
-          <PracticeView subjectId={params.subjectId} questions={questions} />
+          <PracticeView subjectId={params.subjectId} questions={questions} startInReview={searchParams?.kertaa === "1"} startWithAi={searchParams?.ai === "1"} />
         )}
       </div>
     </main>

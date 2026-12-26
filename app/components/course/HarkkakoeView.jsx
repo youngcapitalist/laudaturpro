@@ -15,7 +15,7 @@ function SubmissionStatus({ submission }) {
   if (submission.status === "pending") {
     return (
       <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-        <p className="font-bold">Odottaa opettajan tarkastusta</p>
+        <p className="font-bold">Odottaa tarkastusta</p>
         <p className="mt-1 text-amber-900/80">
           Lähetetty {new Date(submission.createdAt).toLocaleString("fi-FI")}. Näet pisteet ja kommentin tällä sivulla, kun arvio on valmis.
         </p>
@@ -46,7 +46,8 @@ function SubmissionStatus({ submission }) {
         <p className="mt-2 whitespace-pre-wrap leading-relaxed text-navy/85">{submission.adminComment}</p>
       )}
       <p className="mt-2 text-xs text-navy/45">
-        Arvioitu {new Date(submission.reviewedAt).toLocaleString("fi-FI")}
+        {submission.reviewedBy === "ai" ? "AI-sensorin arvio · " : "Opettajan arvio · "}
+        {new Date(submission.reviewedAt).toLocaleString("fi-FI")}
       </p>
     </div>
   );
@@ -128,7 +129,7 @@ function TaskSubmissionForm({ task, subjectId, submission, onSubmitted }) {
               disabled={loading}
               className="rounded-pill bg-navy px-5 py-2.5 text-sm font-bold text-gold disabled:opacity-50"
             >
-              {loading ? "Lähetetään…" : "Lähetä uudelleen arvioitavaksi"}
+              {loading ? "Arvioidaan… (noin 30 s)" : "Lähetä uudelleen arvioitavaksi"}
             </button>
           </form>
         </details>
@@ -143,7 +144,7 @@ function TaskSubmissionForm({ task, subjectId, submission, onSubmitted }) {
         {usesMathEditor
           ? "Kirjoita ratkaisu ja välivaiheet alla olevaan editoriin. Voit käyttää kaavapainikkeita tai avata symbolinäppäimistön."
           : needsReview
-            ? "Kirjoita vastauksesi alle ja lähetä opettajan arvioitavaksi. Saat pisteet ja kirjallisen palautteen."
+            ? "Kirjoita vastauksesi alle ja lähetä arvioitavaksi. Saat pisteet ja kirjallisen palautteen noin puolessa minuutissa."
             : "Lähetä vastauksesi — voit myös harjoitella ensin AI-professorin kanssa."}
       </p>
       <div className={usesMathEditor ? "mt-3" : ""}>
@@ -156,7 +157,7 @@ function TaskSubmissionForm({ task, subjectId, submission, onSubmitted }) {
           disabled={loading}
           className="rounded-pill bg-gold px-6 py-2.5 text-sm font-bold text-navy hover:bg-gold-light disabled:opacity-50"
         >
-          {loading ? "Lähetetään…" : needsReview ? "Lähetä opettajalle arvioitavaksi" : "Lähetä vastaus"}
+          {loading ? "Arvioidaan… (noin 30 s)" : needsReview ? "Lähetä arvioitavaksi" : "Lähetä vastaus"}
         </button>
         <Link href={`/kurssi/${subjectId}/chat`} className="text-sm font-semibold text-navy/55 underline hover:text-navy">
           Harjoittele ensin AI:n kanssa
@@ -289,8 +290,8 @@ export default function HarkkakoeView({ subjectId, professorRole, tasks }) {
         </span>
         <h2 className="mt-4 font-heading text-2xl font-extrabold text-navy md:text-3xl">Harkkakoe — {professorRole}</h2>
         <p className="mt-3 text-sm leading-relaxed text-navy/75">
-          Tee tehtävä, lähetä vastaus ja saat opettajan arvion pisteineen ja kommentteineen. Äidinkielen esseet ja
-          analyysit arvioidaan henkilökohtaisesti — laskutehtävät samoin tarvittaessa.
+          Tee tehtävä ja lähetä vastaus. AI-sensori arvioi sen yo-kokeen kriteereillä noin puolessa minuutissa: saat
+          pisteet, arvosana-arvion ja konkreettiset kehitysvinkit. Voit parantaa vastausta ja lähettää sen uudelleen.
         </p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-navy/70">
           <span>{tasks.length} tehtävää</span>

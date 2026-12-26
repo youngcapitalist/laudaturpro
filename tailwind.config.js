@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./app/**/*.{js,jsx,ts,tsx}"],
+  // lib/ mukana: professorien gradienttivärit (accent) on määritelty lib/professors.js:ssä.
+  content: ["./app/**/*.{js,jsx,ts,tsx}", "./lib/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
@@ -19,6 +20,7 @@ module.exports = {
           wash: "#F4F7FB",
         },
         line: "#D8E2EF",
+        mist: "#EAF0F7",
       },
       fontFamily: {
         heading: ["var(--font-poppins)", "system-ui", "sans-serif"],

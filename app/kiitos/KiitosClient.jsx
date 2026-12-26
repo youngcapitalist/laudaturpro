@@ -25,6 +25,10 @@ export default function KiitosClient() {
         if (!res.ok) throw new Error(data.error || "verify_failed");
         setInfo(data);
         setState("ok");
+        // Oston jälkeen suoraan kursseille — ei sähköpostilinkkiä samassa selaimessa.
+        if (data?.signedIn) {
+          window.location.assign("/kurssi");
+        }
       })
       .catch(() => setState("error"));
   }, [sessionId]);

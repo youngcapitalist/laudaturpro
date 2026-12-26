@@ -1,1 +1,3 @@
-{}
+{
+  "crons": [{ "path": "/api/cron/process-drip", "schedule": "0 6 * * *" }]
+}

@@ -22,6 +22,11 @@ export async function CourseNav() {
           Profiili
         </a>
         {admin && (
+          <a href="/admin/aktiivisuus" className="text-xs font-semibold text-white/70 hover:text-gold">
+            Asiakkaat
+          </a>
+        )}
+        {admin && (
           <a href="/admin/harkkakokeet" className="text-xs font-semibold text-white/70 hover:text-gold">
             Harkkakokeet
           </a>

@@ -1,7 +1,6 @@
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { Poppins, Open_Sans } from "next/font/google";
-import SocialProofToast from "./components/SocialProofToast";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -18,6 +17,8 @@ const openSans = Open_Sans({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://laudaturpro.fi"),
+  openGraph: { siteName: "LaudaturPro.fi", locale: "fi_FI", type: "website" },
   title: "LaudaturPro.fi — yo-valmennus kaikissa aineissa",
   description:
     "Paranna ylioppilaskokeen arvosanoja. Teoria, AI-professori ja harkkakokeet kaikissa aineissa.",
@@ -31,7 +32,6 @@ export default function RootLayout({ children }) {
     <html lang="fi" className={`${poppins.variable} ${openSans.variable}`}>
       <body>
         {children}
-        <SocialProofToast />
         <Analytics />
       </body>
     </html>
